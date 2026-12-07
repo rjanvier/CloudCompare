@@ -215,7 +215,22 @@ function( target_link_GDAL ) # ARGV0 = project name
 				${GDAL_BIN_DIR}/libeay32.dll
 			)
 		endif()
-		
+
+		# The lists above target specific conda-forge package versions: DLL names
+		# change between releases (proj_9.dll, xerces-c_3_3.dll, libssl-3-x64.dll,
+		# ...) and some are not shipped at all anymore (libpq.dll, libmysql.dll).
+		# Keep only the DLLs that actually exist so install(FILES) does not abort;
+		# renamed ones are installed by other globs (e.g. qPCL's PCL/VTK DLLs).
+		set( GDAL_DEP_DLL_FILES_EXISTING "" )
+		foreach( gdal_dep_dll ${GDAL_DEP_DLL_FILES} )
+			if( EXISTS "${gdal_dep_dll}" )
+				list( APPEND GDAL_DEP_DLL_FILES_EXISTING "${gdal_dep_dll}" )
+			else()
+				message( STATUS "GDAL dep DLL not found (skipped): ${gdal_dep_dll}" )
+			endif()
+		endforeach()
+		set( GDAL_DEP_DLL_FILES ${GDAL_DEP_DLL_FILES_EXISTING} )
+
 		#message( STATUS ${GDAL_DLL_FILES} )
 		#message( STATUS ${GDAL_DEP_DLL_FILES} )
 		copy_files("${GDAL_DLL_FILES}" "${CLOUDCOMPARE_DEST_FOLDER}" 1 ) #mind the quotes!
